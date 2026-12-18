@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>볼 밀 라이너 음향 진단기</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 600px; margin: 0 auto; }
+    h1 { font-size: 1.35rem; margin: 0 0 4px; text-align: center; }
+    .subtitle { font-size: 0.85rem; color: var(--muted); text-align: center; margin-bottom: 16px; }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+      color: white;
+      background: var(--accent);
+      transition: opacity 0.2s;
+    }
+    .btn:active { opacity: 0.8; }
+    .btn:disabled { background: #475569; cursor: not-allowed; }
+    .btn-stop { background: var(--danger); margin-top: 8px; display: none; }
+    .file-label {
+      display: block;
+      text-align: center;
+      margin-top: 10px;
+      padding: 11px;
+      border: 1px dashed #64748b;
+      border-radius: 10px;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    input[type="file"] { display: none; }
+    .progress-wrap {
+      margin-top: 12px;
+      background: #0f172a;
+      border-radius: 8px;
+      height: 14px;
+      overflow: hidden;
+      display: none;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #06b6d4);
+      transition: width 0.2s linear;
+    }
+    .status-text {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-top: 8px;
+      min-height: 22px;
+    }
+    .result-box {
+      text-align: center;
+      padding: 18px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .status-ok { background: rgba(34, 197, 94, 0.18); border: 2px solid var(--ok); }
+    .status-warn { background: rgba(245, 158, 11, 0.18); border: 2px solid var(--warn); }
+    .status-danger { background: rgba(239, 68, 68, 0.2); border: 2px solid var(--danger); }
+    .verdict { font-size: 1.6rem; font-weight: 800; margin-bottom: 4px; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .metric-item {
+      background: #0f172a;
+      padding: 10px 6px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .metric-label { font-size: 0.75rem; color: var(--muted); }
+    .metric-val { font-size: 1.1rem; font-weight: bold; margin-top: 2px; }
+    canvas {
+      width: 100%;
+      height: 210px;
+      background: #0f172a;
+      border-radius: 8px;
+      display: block;
+      margin-top: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin-top: 10px;
+    }
+    th, td {
+      padding: 7px 6px;
+      border-bottom: 1px solid #334155;
+      text-align: center;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .best-row { background: rgba(59, 130, 246, 0.18); font-weight: bold; }
+    details { margin-top: 6px; }
+    summary { cursor: pointer; font-size: 0.9rem; color: var(--muted); }
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .settings-grid label { font-size: 0.8rem; color: var(--muted); display: block; }
+    .settings-grid input {
+      width: 100%;
+      padding: 7px;
+      margin-top: 3px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: white;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>볼 밀 라이너 음향 진단기</h1>
+    <div class="subtitle">다중 대역 포락선 FFT (1X~3X 고조파 SNR 자동 스캔)</div>
+
+    <div class="card">
+      <button id="btnRecord" class="btn">🎙️ 현장 소리 측정 시작 (25초)</button>
+      <button id="btnStop" class="btn btn-stop">⏹ 측정 중지</button>
+
+      <label class="file-label" for="fileInput">
+        📂 또는 녹음 파일 불러오기 (.m4a / .wav / .mp3)
+      </label>
+      <input type="file" id="fileInput" accept="audio/*,.m4a,.wav,.mp3" />
+
+      <div id="progressWrap" class="progress-wrap">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+      <div id="statusText" class="status-text">버튼을 눌러 측정을 시작하거나 파일을 선택하세요.</div>
+    </div>
+
+    <div id="resultCard" class="card" style="display:none;">
+      <div id="resultBox" class="result-box">
+        <div id="verdictText" class="verdict">-</div>
+        <div id="verdictSub" style="font-size:0.85rem; color:#e2e8f0;">-</div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric-item">
+          <div class="metric-label">최대 고조파 SNR</div>
+          <div id="valSnr" class="metric-val">-</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-label">검출 RPM</div>
+          <div id="valRpm" class="metric-val">-</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-label">최적 대역</div>
+          <div id="valBand" class="metric-val" style="font-size:0.9rem;">-</div>
+        </div>
+      </div>
+
+      <canvas id="spectrumCanvas" width="600" height="240"></canvas>
+      <div style="font-size:0.75rem; color:#94a3b8; text-align:center; margin-top:4px;">
+        주황색: RPM 탐색구간 | 빨강: 1X | 파랑: 2X | 초록: 3X
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>주파수 대역</th>
+            <th>검출 RPM</th>
+            <th>1X SNR</th>
+            <th>1X~3X SNR</th>
+          </tr>
+        </thead>
+        <tbody id="bandTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary>⚙️ 판정 기준 및 RPM 설정 (현장 튜닝용)</summary>
+        <div class="settings-grid">
+          <div>
+            <label>기준 RPM</label>
+            <input type="number" id="cfgRpm" value="25.7" step="0.1" />
+          </div>
+          <div>
+            <label>허용 오차 (±RPM)</label>
+            <input type="number" id="cfgTol" value="3.0" step="0.5" />
+          </div>
+          <div>
+            <label>측정 시간 (초)</label>
+            <input type="number" id="cfgDur" value="25" min="10" max="60" />
+          </div>
+          <div>
+            <label>파일 분석 시 앞부분 자르기(초, 0=전체)</label>
+            <input type="number" id="cfgMaxSec" value="30" min="0" max="300" />
+          </div>
+          <div>
+            <label>주의 기준 (SNR 이상)</label>
+            <input type="number" id="cfgWarn" value="4.0" step="0.5" />
+          </div>
+          <div>
+            <label>손상 의심 기준 (SNR 이상)</label>
+            <input type="number" id="cfgDanger" value="7.0" step="0.5" />
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <script>
+    const BANDS = [
+      { name: "500-1500Hz", low: 500, high: 1500 },
+      { name: "1500-3000Hz", low: 1500, high: 3000 },
+      { name: "3000-6000Hz", low: 3000, high: 6000 },
+      { name: "1000-6000Hz", low: 1000, high: 6000 }
+    ];
+
+    let audioCtx = null;
+    let mediaStream = null;
+    let scriptNode = null;
+    let recordedChunks = [];
+    let isRecording = false;
+    let recordTimer = null;
+
+    const btnRecord = document.getElementById('btnRecord');
+    const btnStop = document.getElementById('btnStop');
+    const fileInput = document.getElementById('fileInput');
+    const progressWrap = document.getElementById('progressWrap');
+    const progressBar = document.getElementById('progressBar');
+    const statusText = document.getElementById('statusText');
+
+    // 측정 시간 입력 변경 시 버튼 텍스트 업데이트
+    document.getElementById('cfgDur').addEventListener('change', (e) => {
+      btnRecord.textContent = `🎙️ 현장 소리 측정 시작 (${e.target.value}초)`;
+    });
+
+    // 1. 실시간 마이크 녹음
+    btnRecord.addEventListener('click', async () => {
+      try {
+        const durSec = parseFloat(document.getElementById('cfgDur').value) || 25;
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+        });
+
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioCtx.createMediaStreamSource(mediaStream);
+        scriptNode = audioCtx.createScriptProcessor(4096, 1, 1);
+
+        recordedChunks = [];
+        isRecording = true;
+
+        scriptNode.onaudioprocess = (e) => {
+          if (!isRecording) return;
+          recordedChunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+        };
+
+        source.connect(scriptNode);
+        scriptNode.connect(audioCtx.destination);
+
+        btnRecord.disabled = true;
+        btnStop.style.display = 'block';
+        progressWrap.style.display = 'block';
+        progressBar.style.width = '0%';
+
+        const startTime = Date.now();
+        recordTimer = setInterval(() => {
+          const elapsed = (Date.now() - startTime) / 1000;
+          const pct = Math.min(100, (elapsed / durSec) * 100);
+          progressBar.style.width = pct + '%';
+          statusText.textContent = `측정 중... ${elapsed.toFixed(1)}초 / ${durSec}초 (폰을 고정해 주세요)`;
+          if (elapsed >= durSec) {
+            stopRecording(true);
+          }
+        }, 100);
+      } catch (err) {
+        statusText.textContent = "마이크 권한이 필요합니다. (HTTPS 주소인지 확인하세요)";
+        console.error(err);
+      }
+    });
+
+    btnStop.addEventListener('click', () => stopRecording(false));
+
+    function stopRecording(runAnalysis) {
+      isRecording = false;
+      clearInterval(recordTimer);
+      if (scriptNode) scriptNode.disconnect();
+      if (mediaStream) mediaStream.getTracks().forEach(t => t.stop());
+
+      btnRecord.disabled = false;
+      btnStop.style.display = 'none';
+
+      if (!runAnalysis || recordedChunks.length === 0) {
+        progressWrap.style.display = 'none';
+        statusText.textContent = "측정이 중지되었습니다.";
+        return;
+      }
+
+      statusText.textContent = "신호 분석 중...";
+      const sampleRate = audioCtx.sampleRate;
+      const totalLen = recordedChunks.reduce((acc, c) => acc + c.length, 0);
+      const merged = new Float32Array(totalLen);
+      let offset = 0;
+      for (const chunk of recordedChunks) {
+        merged.set(chunk, offset);
+        offset += chunk.length;
+      }
+
+      setTimeout(() => {
+        runFullAnalysis(merged, sampleRate, "실시간 측정");
+        progressWrap.style.display = 'none';
+      }, 50);
+    }
+
+    // 2. 기존 녹음 파일 불러오기
+    fileInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      statusText.textContent = `파일 로딩 및 디코딩 중: ${file.name}...`;
+      try {
+        const arrayBuf = await file.arrayBuffer();
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const audioBuf = await ctx.decodeAudioData(arrayBuf);
+        
+        // 모노 변환
+        const ch0 = audioBuf.getChannelData(0);
+        let mono = new Float32Array(ch0.length);
+        if (audioBuf.numberOfChannels > 1) {
+          const ch1 = audioBuf.getChannelData(1);
+          for (let i = 0; i < ch0.length; i++) mono[i] = (ch0[i] + ch1[i]) * 0.5;
+        } else {
+          mono.set(ch0);
+        }
+
+        // 공정 비교를 위한 앞부분 자르기 옵션
+        const maxSec = parseFloat(document.getElementById('cfgMaxSec').value) || 0;
+        if (maxSec > 0 && mono.length > maxSec * audioBuf.sampleRate) {
+          mono = mono.slice(0, Math.floor(maxSec * audioBuf.sampleRate));
+        }
+
+        setTimeout(() => runFullAnalysis(mono, audioBuf.sampleRate, file.name), 50);
+      } catch (err) {
+        statusText.textContent = "파일을 읽을 수 없습니다. 다른 오디오 파일을 선택해 주세요.";
+        console.error(err);
+      }
+      fileInput.value = '';
+    });
+
+    // 3. 핵심 신호 처리 (대역통과 필터 -> 포락선 추출 -> FFT -> 고조파 SNR)
+    function runFullAnalysis(samples, fs, sourceName) {
+      const targetRpm = parseFloat(document.getElementById('cfgRpm').value) || 25.7;
+      const rpmTol = parseFloat(document.getElementById('cfgTol').value) || 3.0;
+      const warnThr = parseFloat(document.getElementById('cfgWarn').value) || 4.0;
+      const dangerThr = parseFloat(document.getElementById('cfgDanger').value) || 7.0;
+
+      // 정규화
+      let maxAbs = 0;
+      for (let i = 0; i < samples.length; i++) {
+        const a = Math.abs(samples[i]);
+        if (a > maxAbs) maxAbs = a;
+      }
+      if (maxAbs < 1e-9) {
+        statusText.textContent = "소리가 감지되지 않았습니다.";
+        return;
+      }
+      const norm = new Float32Array(samples.length);
+      for (let i = 0; i < samples.length; i++) norm[i] = samples[i] / maxAbs;
+
+      const results = [];
+      for (const band of BANDS) {
+        if (band.low >= fs * 0.45) continue;
+        const res = analyzeBand(norm, fs, band.low, Math.min(band.high, fs * 0.45), targetRpm, rpmTol);
+        results.push({ ...band, ...res });
+      }
+
+      // Max SNR 대역 선택
+      results.sort((a, b) => b.snrHarm - a.snrHarm);
+      const best = results[0];
+
+      // UI 업데이트
+      document.getElementById('resultCard').style.display = 'block';
+      const resultBox = document.getElementById('resultBox');
+      resultBox.style.display = 'block';
+      resultBox.className = 'result-box';
+
+      const verdictText = document.getElementById('verdictText');
+      const verdictSub = document.getElementById('verdictSub');
+
+      if (best.snrHarm >= dangerThr) {
+        resultBox.classList.add('status-danger');
+        verdictText.textContent = "🚨 라이너 손상 의심";
+        verdictSub.textContent = `${best.detectedRpm.toFixed(1)} rpm 주기 금속 이음이 강하게 감지되었습니다.`;
+      } else if (best.snrHarm >= warnThr) {
+        resultBox.classList.add('status-warn');
+        verdictText.textContent = "⚠️ 초기 마모 주의";
+        verdictSub.textContent = "약한 주기 신호가 감지되었습니다. 추후 재측정을 권장합니다.";
+      } else {
+        resultBox.classList.add('status-ok');
+        verdictText.textContent = "✅ 정상 범위";
+        verdictSub.textContent = "뚜렷한 회전 주기 이음이 감지되지 않았습니다.";
+      }
+
+      document.getElementById('valSnr').textContent = best.snrHarm.toFixed(1);
+      document.getElementById('valRpm').textContent = best.detectedRpm.toFixed(1);
+      document.getElementById('valBand').textContent = best.name;
+
+      // 테이블 채우기
+      const tbody = document.getElementById('bandTableBody');
+      tbody.innerHTML = '';
+      results.forEach((r, idx) => {
+        const tr = document.createElement('tr');
+        if (idx === 0) tr.className = 'best-row';
+        tr.innerHTML = `
+          <td>${r.name}</td>
+          <td>${r.detectedRpm.toFixed(1)}</td>
+          <td>${r.snr1x.toFixed(1)}</td>
+          <td>${r.snrHarm.toFixed(1)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      drawSpectrum(best, targetRpm, rpmTol);
+      const dur = (samples.length / fs).toFixed(1);
+      statusText.textContent = `분석 완료: ${sourceName} (${dur}초, ${fs}Hz)`;
+    }
+
+    function applyBiquadBandpass(input, fs, low, high) {
+      const f0 = Math.sqrt(low * high);
+      const bw = high - low;
+      const Q = f0 / bw;
+      const w0 = 2 * Math.PI * f0 / fs;
+      const alpha = Math.sin(w0) / (2 * Q);
+
+      const a0 = 1 + alpha;
+      const b0 = alpha / a0;
+      const b1 = 0;
+      const b2 = -alpha / a0;
+      const a1 = (-2 * Math.cos(w0)) / a0;
+      const a2 = (1 - alpha) / a0;
+
+      // 2단 직렬 적용 (4차 필터 효과)
+      let src = input;
+      let dst = new Float32Array(input.length);
+      for (let pass = 0; pass < 2; pass++) {
+        let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+        for (let i = 0; i < src.length; i++) {
+          const x0 = src[i];
+          const y0 = b0 * x0 + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+          dst[i] = y0;
+          x2 = x1; x1 = x0;
+          y2 = y1; y1 = y0;
+        }
+        src = dst;
+        if (pass === 0) dst = new Float32Array(input.length);
+      }
+      return src;
+    }
+
+    function analyzeBand(samples, fs, low, high, targetRpm, rpmTol) {
+      const filtered = applyBiquadBandpass(samples, fs, low, high);
+
+      // 포락선 추출 (절댓값 + 약 100Hz로 다운샘플링 평균)
+      const decim = Math.max(1, Math.floor(fs / 100));
+      const envFs = fs / decim;
+      const envLen = Math.floor(filtered.length / decim);
+      const env = new Float32Array(envLen);
+
+      let mean = 0;
+      for (let i = 0; i < envLen; i++) {
+        let sum = 0;
+        const base = i * decim;
+        for (let j = 0; j < decim; j++) sum += Math.abs(filtered[base + j]);
+        env[i] = sum / decim;
+        mean += env[i];
+      }
+      mean /= envLen;
+
+      // Hann 윈도우 및 2의 거듭제곱 패딩
+      let fftSize = 4096;
+      while (fftSize < envLen) fftSize *= 2;
+      const re = new Float64Array(fftSize);
+      const im = new Float64Array(fftSize);
+
+      for (let i = 0; i < envLen; i++) {
+        const w = 0.5 * (1 - Math.cos(2 * Math.PI * i / (envLen - 1)));
+        re[i] = (env[i] - mean) * w;
+      }
+
+      fftRadix2(re, im);
+
+      const half = fftSize / 2;
+      const freqs = new Float64Array(half);
+      const mags = new Float64Array(half);
+      for (let k = 0; k < half; k++) {
+        freqs[k] = (k * envFs) / fftSize;
+        mags[k] = Math.hypot(re[k], im[k]);
+      }
+
+      // 1X 피크 탐색
+      const minF = (targetRpm - rpmTol) / 60.0;
+      const maxF = (targetRpm + rpmTol) / 60.0;
+      let peakMag = 0, f1 = targetRpm / 60.0;
+      for (let k = 0; k < half; k++) {
+        if (freqs[k] >= minF && freqs[k] <= maxF && mags[k] > peakMag) {
+          peakMag = mags[k];
+          f1 = freqs[k];
+        }
+      }
+
+      // 2X, 3X 고조파 탐색 (±0.035Hz)
+      const getHarm = (tf) => {
+        let m = 0;
+        for (let k = 0; k < half; k++) {
+          if (freqs[k] >= tf - 0.035 && freqs[k] <= tf + 0.035 && mags[k] > m) m = mags[k];
+        }
+        return m;
+      };
+      const mag2x = getHarm(2 * f1);
+      const mag3x = getHarm(3 * f1);
+
+      // 배경 노이즈 중앙값 (0.15 ~ 2.0 Hz)
+      const bgVals = [];
+      for (let k = 0; k < half; k++) {
+        if (freqs[k] >= 0.15 && freqs[k] <= 2.0) bgVals.push(mags[k]);
+      }
+      bgVals.sort((a, b) => a - b);
+      const bgMedian = (bgVals[Math.floor(bgVals.length / 2)] || 1e-9) + 1e-12;
+
+      return {
+        detectedRpm: f1 * 60.0,
+        f1,
+        snr1x: peakMag / bgMedian,
+        snrHarm: (peakMag + mag2x + mag3x) / (3.0 * bgMedian),
+        freqs,
+        mags,
+        bgMedian
+      };
+    }
+
+    // 순수 JS Radix-2 FFT
+    function fftRadix2(re, im) {
+      const n = re.length;
+      for (let i = 1, j = 0; i < n; i++) {
+        let bit = n >> 1;
+        for (; j & bit; bit >>= 1) j ^= bit;
+        j ^= bit;
+        if (i < j) {
+          [re[i], re[j]] = [re[j], re[i]];
+          [im[i], im[j]] = [im[j], im[i]];
+        }
+      }
+      for (let len = 2; len <= n; len <<= 1) {
+        const ang = -2 * Math.PI / len;
+        const wlenRe = Math.cos(ang);
+        const wlenIm = Math.sin(ang);
+        for (let i = 0; i < n; i += len) {
+          let wRe = 1, wIm = 0;
+          for (let j = 0; j < len / 2; j++) {
+            const uRe = re[i + j], uIm = im[i + j];
+            const vRe = re[i + j + len / 2] * wRe - im[i + j + len / 2] * wIm;
+            const vIm = re[i + j + len / 2] * wIm + im[i + j + len / 2] * wRe;
+            re[i + j] = uRe + vRe;
+            im[i + j] = uIm + vIm;
+            re[i + j + len / 2] = uRe - vRe;
+            im[i + j + len / 2] = uIm - vIm;
+            const nextRe = wRe * wlenRe - wIm * wlenIm;
+            wIm = wRe * wlenIm + wIm * wlenRe;
+            wRe = nextRe;
+          }
+        }
+      }
+    }
+
+    // 스펙트럼 그래프 그리기
+    function drawSpectrum(res, targetRpm, rpmTol) {
+      const canvas = document.getElementById('spectrumCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const minX = 0.05, maxX = 2.0;
+      const pts = [];
+      let maxY = 5;
+      for (let i = 0; i < res.freqs.length; i++) {
+        const f = res.freqs[i];
+        if (f >= minX && f <= maxX) {
+          const snr = res.mags[i] / res.bgMedian;
+          pts.push({ f, snr });
+          if (snr > maxY) maxY = snr;
+        }
+      }
+      maxY *= 1.15;
+
+      const xPos = (f) => ((f - minX) / (maxX - minX)) * (W - 40) + 30;
+      const yPos = (s) => H - 25 - (s / maxY) * (H - 40);
+
+      // 1X 탐색 구간 (주황색)
+      const fLow = (targetRpm - rpmTol) / 60.0;
+      const fHigh = (targetRpm + rpmTol) / 60.0;
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
+      ctx.fillRect(xPos(fLow), 10, xPos(fHigh) - xPos(fLow), H - 35);
+
+      // 1X, 2X, 3X 기준선
+      const drawVLine = (f, color) => {
+        if (f > maxX) return;
+        ctx.strokeStyle = color;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(xPos(f), 10);
+        ctx.lineTo(xPos(f), H - 25);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      };
+      drawVLine(res.f1, '#ef4444');
+      drawVLine(res.f1 * 2, '#3b82f6');
+      drawVLine(res.f1 * 3, '#22c55e');
+
+      // 스펙트럼 선
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      pts.forEach((p, idx) => {
+        const x = xPos(p.f), y = yPos(p.snr);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // X축 눈금
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '12px sans-serif';
+      [0.25, 0.5, 1.0, 1.5, 2.0].forEach(v => {
+        ctx.fillText(v.toFixed(2) + 'Hz', xPos(v) - 14, H - 8);
+      });
+    }
+  </script>
+</body>
+</html>
