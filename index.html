@@ -8,45 +8,100 @@
     :root {
       --bg: #0f172a;
       --card: #1e293b;
+      --subcard: #0f172a;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
       --ok: #22c55e;
       --warn: #f59e0b;
       --danger: #ef4444;
+      --border: #334155;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 16px;
+      padding: 16px 14px 28px;
       font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
     }
-    .container { max-width: 600px; margin: 0 auto; }
-    h1 { font-size: 1.35rem; margin: 0 0 4px; text-align: center; }
-    .subtitle { font-size: 0.85rem; color: var(--muted); text-align: center; margin-bottom: 16px; }
+    .container { max-width: 620px; margin: 0 auto; }
+
+    /* 헤더 */
+    .header { text-align: center; margin-bottom: 14px; }
+    h1 { font-size: 1.35rem; margin: 0 0 4px; letter-spacing: -0.3px; }
+    .subtitle { font-size: 0.82rem; color: var(--muted); }
+
+    /* 화면 전환 탭 */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--card);
+      padding: 6px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      padding: 11px 8px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35);
+    }
+
+    .view-section { display: none; animation: fadeIn 0.2s ease; }
+    .view-section.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 공통 카드 */
     .card {
       background: var(--card);
       border-radius: 14px;
       padding: 16px;
       margin-bottom: 14px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+      border: 1px solid rgba(148, 163, 184, 0.08);
     }
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #e2e8f0;
+    }
+
+    /* 측정 버튼 & 입력 */
     .btn {
       width: 100%;
       padding: 15px;
       border: none;
       border-radius: 10px;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: bold;
       cursor: pointer;
       color: white;
       background: var(--accent);
       transition: opacity 0.2s;
     }
-    .btn:active { opacity: 0.8; }
+    .btn:active { opacity: 0.85; }
     .btn:disabled { background: #475569; cursor: not-allowed; }
     .btn-stop { background: var(--danger); margin-top: 8px; display: none; }
     .file-label {
@@ -63,7 +118,7 @@
     input[type="file"] { display: none; }
     .progress-wrap {
       margin-top: 12px;
-      background: #0f172a;
+      background: var(--subcard);
       border-radius: 8px;
       height: 14px;
       overflow: hidden;
@@ -77,11 +132,13 @@
     }
     .status-text {
       text-align: center;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: #cbd5e1;
       margin-top: 8px;
       min-height: 22px;
     }
+
+    /* 결과 박스 */
     .result-box {
       text-align: center;
       padding: 18px 12px;
@@ -89,10 +146,10 @@
       margin-bottom: 12px;
       display: none;
     }
-    .status-ok { background: rgba(34, 197, 94, 0.18); border: 2px solid var(--ok); }
-    .status-warn { background: rgba(245, 158, 11, 0.18); border: 2px solid var(--warn); }
-    .status-danger { background: rgba(239, 68, 68, 0.2); border: 2px solid var(--danger); }
-    .verdict { font-size: 1.6rem; font-weight: 800; margin-bottom: 4px; }
+    .status-ok { background: rgba(34, 197, 94, 0.16); border: 2px solid var(--ok); }
+    .status-warn { background: rgba(245, 158, 11, 0.16); border: 2px solid var(--warn); }
+    .status-danger { background: rgba(239, 68, 68, 0.18); border: 2px solid var(--danger); }
+    .verdict { font-size: 1.55rem; font-weight: 800; margin-bottom: 4px; }
     .metrics {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -100,17 +157,18 @@
       margin-top: 12px;
     }
     .metric-item {
-      background: #0f172a;
+      background: var(--subcard);
       padding: 10px 6px;
       border-radius: 8px;
       text-align: center;
     }
-    .metric-label { font-size: 0.75rem; color: var(--muted); }
-    .metric-val { font-size: 1.1rem; font-weight: bold; margin-top: 2px; }
+    .metric-label { font-size: 0.74rem; color: var(--muted); }
+    .metric-val { font-size: 1.08rem; font-weight: bold; margin-top: 2px; }
+
     canvas {
       width: 100%;
       height: 210px;
-      background: #0f172a;
+      background: var(--subcard);
       border-radius: 8px;
       display: block;
       margin-top: 10px;
@@ -123,125 +181,354 @@
     }
     th, td {
       padding: 7px 6px;
-      border-bottom: 1px solid #334155;
+      border-bottom: 1px solid var(--border);
       text-align: center;
     }
     th { color: var(--muted); font-weight: 600; }
-    .best-row { background: rgba(59, 130, 246, 0.18); font-weight: bold; }
-    details { margin-top: 6px; }
-    summary { cursor: pointer; font-size: 0.9rem; color: var(--muted); }
+    .best-row { background: var(--accent-soft); font-weight: bold; }
+
+    /* 설정 아코디언 */
+    details { margin-top: 4px; }
+    summary { cursor: pointer; font-size: 0.9rem; color: var(--muted); font-weight: 600; }
     .settings-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
       margin-top: 10px;
     }
-    .settings-grid label { font-size: 0.8rem; color: var(--muted); display: block; }
+    .settings-grid label { font-size: 0.78rem; color: var(--muted); display: block; }
     .settings-grid input {
       width: 100%;
       padding: 7px;
       margin-top: 3px;
       border-radius: 6px;
       border: 1px solid #475569;
-      background: #0f172a;
+      background: var(--subcard);
       color: white;
       font-size: 0.9rem;
+    }
+
+    /* 가이드 화면 전용 스타일 */
+    .analogy-box {
+      background: rgba(59, 130, 246, 0.12);
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      margin-bottom: 12px;
+    }
+    .step-list { display: flex; flex-direction: column; gap: 10px; }
+    .step-item {
+      background: var(--subcard);
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .step-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: white;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+    .step-head { font-weight: 700; font-size: 0.94rem; margin-bottom: 4px; color: #f1f5f9; }
+    .step-desc { font-size: 0.84rem; color: #cbd5e1; margin: 0; }
+
+    .term-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .term-item:last-child { border-bottom: none; padding-bottom: 2px; }
+    .term-name {
+      font-weight: 700;
+      font-size: 0.93rem;
+      color: #60a5fa;
+      margin-bottom: 4px;
+    }
+    .term-desc {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      margin: 0;
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .compare-box {
+      background: var(--subcard);
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+    }
+    .compare-box strong { display: block; color: #f8fafc; margin-bottom: 4px; font-size: 0.84rem; }
+    .legend-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.82rem;
+    }
+    .legend-chip {
+      background: var(--subcard);
+      padding: 8px 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .tip-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+    }
+    .tip-list li { margin-bottom: 6px; }
+
+    /* 푸터 */
+    .footer {
+      text-align: center;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #1e293b;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .footer .author {
+      color: #cbd5e1;
+      font-weight: 600;
+      margin-bottom: 4px;
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>볼 밀 라이너 음향 진단기</h1>
-    <div class="subtitle">다중 대역 포락선 FFT (1X~3X 고조파 SNR 자동 스캔)</div>
-
-    <div class="card">
-      <button id="btnRecord" class="btn">🎙️ 현장 소리 측정 시작 (25초)</button>
-      <button id="btnStop" class="btn btn-stop">⏹ 측정 중지</button>
-
-      <label class="file-label" for="fileInput">
-        📂 또는 녹음 파일 불러오기 (.m4a / .wav / .mp3)
-      </label>
-      <input type="file" id="fileInput" accept="audio/*,.m4a,.wav,.mp3" />
-
-      <div id="progressWrap" class="progress-wrap">
-        <div id="progressBar" class="progress-bar"></div>
-      </div>
-      <div id="statusText" class="status-text">버튼을 눌러 측정을 시작하거나 파일을 선택하세요.</div>
+    <div class="header">
+      <h1>볼 밀 라이너 음향 진단기</h1>
+      <div class="subtitle">다중 대역 포락선 FFT (1X~3X 고조파 SNR 자동 스캔)</div>
     </div>
 
-    <div id="resultCard" class="card" style="display:none;">
-      <div id="resultBox" class="result-box">
-        <div id="verdictText" class="verdict">-</div>
-        <div id="verdictSub" style="font-size:0.85rem; color:#e2e8f0;">-</div>
-      </div>
-
-      <div class="metrics">
-        <div class="metric-item">
-          <div class="metric-label">최대 고조파 SNR</div>
-          <div id="valSnr" class="metric-val">-</div>
-        </div>
-        <div class="metric-item">
-          <div class="metric-label">검출 RPM</div>
-          <div id="valRpm" class="metric-val">-</div>
-        </div>
-        <div class="metric-item">
-          <div class="metric-label">최적 대역</div>
-          <div id="valBand" class="metric-val" style="font-size:0.9rem;">-</div>
-        </div>
-      </div>
-
-      <canvas id="spectrumCanvas" width="600" height="240"></canvas>
-      <div style="font-size:0.75rem; color:#94a3b8; text-align:center; margin-top:4px;">
-        주황색: RPM 탐색구간 | 빨강: 1X | 파랑: 2X | 초록: 3X
-      </div>
-
-      <table>
-        <thead>
-          <tr>
-            <th>주파수 대역</th>
-            <th>검출 RPM</th>
-            <th>1X SNR</th>
-            <th>1X~3X SNR</th>
-          </tr>
-        </thead>
-        <tbody id="bandTableBody"></tbody>
-      </table>
+    <!-- 화면 전환 탭 -->
+    <div class="tab-bar">
+      <button id="tabMeasure" class="tab-btn active" onclick="switchTab('measure')">🎙️ 진단 측정</button>
+      <button id="tabGuide" class="tab-btn" onclick="switchTab('guide')">📘 원리·용어 가이드</button>
     </div>
 
-    <div class="card">
-      <details>
-        <summary>⚙️ 판정 기준 및 RPM 설정 (현장 튜닝용)</summary>
-        <div class="settings-grid">
-          <div>
-            <label>기준 RPM</label>
-            <input type="number" id="cfgRpm" value="25.7" step="0.1" />
+    <!-- [화면 1] 측정 및 진단 -->
+    <section id="viewMeasure" class="view-section active">
+      <div class="card">
+        <button id="btnRecord" class="btn">🎙️ 현장 소리 측정 시작 (25초)</button>
+        <button id="btnStop" class="btn btn-stop">⏹ 측정 중지</button>
+
+        <label class="file-label" for="fileInput">
+          📂 또는 녹음 파일 불러오기 (.m4a / .wav / .mp3)
+        </label>
+        <input type="file" id="fileInput" accept="audio/*,.m4a,.wav,.mp3" />
+
+        <div id="progressWrap" class="progress-wrap">
+          <div id="progressBar" class="progress-bar"></div>
+        </div>
+        <div id="statusText" class="status-text">버튼을 눌러 측정을 시작하거나 파일을 선택하세요.</div>
+      </div>
+
+      <div id="resultCard" class="card" style="display:none;">
+        <div id="resultBox" class="result-box">
+          <div id="verdictText" class="verdict">-</div>
+          <div id="verdictSub" style="font-size:0.85rem; color:#e2e8f0;">-</div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric-item">
+            <div class="metric-label">최대 고조파 SNR</div>
+            <div id="valSnr" class="metric-val">-</div>
           </div>
-          <div>
-            <label>허용 오차 (±RPM)</label>
-            <input type="number" id="cfgTol" value="3.0" step="0.5" />
+          <div class="metric-item">
+            <div class="metric-label">검출 RPM</div>
+            <div id="valRpm" class="metric-val">-</div>
           </div>
-          <div>
-            <label>측정 시간 (초)</label>
-            <input type="number" id="cfgDur" value="25" min="10" max="60" />
-          </div>
-          <div>
-            <label>파일 분석 시 앞부분 자르기(초, 0=전체)</label>
-            <input type="number" id="cfgMaxSec" value="30" min="0" max="300" />
-          </div>
-          <div>
-            <label>주의 기준 (SNR 이상)</label>
-            <input type="number" id="cfgWarn" value="4.0" step="0.5" />
-          </div>
-          <div>
-            <label>손상 의심 기준 (SNR 이상)</label>
-            <input type="number" id="cfgDanger" value="7.0" step="0.5" />
+          <div class="metric-item">
+            <div class="metric-label">최적 대역</div>
+            <div id="valBand" class="metric-val" style="font-size:0.9rem;">-</div>
           </div>
         </div>
-      </details>
-    </div>
+
+        <canvas id="spectrumCanvas" width="600" height="240"></canvas>
+        <div style="font-size:0.75rem; color:#94a3b8; text-align:center; margin-top:4px;">
+          가로축: 반복 주기(Hz) | 세로축: 배경 대비 배수(SNR)<br/>
+          주황색: RPM 탐색구간 | 빨강: 1X | 파랑: 2X | 초록: 3X
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>주파수 대역</th>
+              <th>검출 RPM</th>
+              <th>1X SNR</th>
+              <th>1X~3X SNR</th>
+            </tr>
+          </thead>
+          <tbody id="bandTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <details>
+          <summary>⚙️ 판정 기준 및 RPM 설정 (현장 튜닝용)</summary>
+          <div class="settings-grid">
+            <div>
+              <label>기준 RPM</label>
+              <input type="number" id="cfgRpm" value="25.7" step="0.1" />
+            </div>
+            <div>
+              <label>허용 오차 (±RPM)</label>
+              <input type="number" id="cfgTol" value="3.0" step="0.5" />
+            </div>
+            <div>
+              <label>측정 시간 (초)</label>
+              <input type="number" id="cfgDur" value="25" min="10" max="60" />
+            </div>
+            <div>
+              <label>파일 분석 시 앞부분 자르기(초, 0=전체)</label>
+              <input type="number" id="cfgMaxSec" value="30" min="0" max="300" />
+            </div>
+            <div>
+              <label>주의 기준 (SNR 이상)</label>
+              <input type="number" id="cfgWarn" value="4.0" step="0.5" />
+            </div>
+            <div>
+              <label>손상 의심 기준 (SNR 이상)</label>
+              <input type="number" id="cfgDanger" value="7.0" step="0.5" />
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- [화면 2] 원리 및 용어 가이드 -->
+    <section id="viewGuide" class="view-section">
+      <!-- 1. 쉬운 비유 & 4단계 원리 -->
+      <div class="card">
+        <h2 class="card-title">🚗 쉽게 이해하는 진단 원리</h2>
+        <div class="analogy-box">
+          <strong>"타이어에 낀 돌멩이 소리 찾기"</strong><br/>
+          차가 달릴 때 나는 엔진·바람 소리가 공장의 <strong>집진기 소음</strong>이라면,
+          타이어가 한 바퀴 돌 때마다 아스팔트를 <strong>"딱! — 딱! — 딱!"</strong> 때리는 돌멩이 소리가
+          바로 <strong>라이너 파손 이음</strong>입니다.<br/>
+          이 앱은 시끄러운 현장 소음 속에서 <strong>드럼 1바퀴 회전 속도와 정확히 박자가 맞는 날카로운 쇳소리</strong>만 골라냅니다.
+        </div>
+
+        <div class="step-list">
+          <div class="step-item">
+            <span class="step-badge">1단계</span>
+            <div class="step-head">웅웅거리는 소음 걸러내기 (고주파 필터링)</div>
+            <p class="step-desc">집진기나 정상적인 볼 낙하음(둔탁한 저주파)을 귀마개로 막듯 잘라내고, 볼이 노출된 철판을 때릴 때 나는 <strong>날카로운 쇳소리 영역(500~6,000Hz)</strong>만 남깁니다.</p>
+          </div>
+          <div class="step-item">
+            <span class="step-badge">2단계</span>
+            <div class="step-head">소리의 '박자'만 뽑아내기 (포락선 추출)</div>
+            <p class="step-desc">복잡한 파형 대신 소리가 커졌다 작아지는 <strong>강약의 리듬(박자)</strong>만 추출합니다. 음악에서 멜로디를 빼고 드럼의 "쿵—짝—쿵—짝" 박자만 떼어내는 과정입니다.</p>
+          </div>
+          <div class="step-item">
+            <span class="step-badge">3단계</span>
+            <div class="step-head">1바퀴마다 반복되는 리듬 찾기 (FFT &amp; 1X~3X)</div>
+            <p class="step-desc">측정 시간 전체(25초, 약 10회전)를 한 번에 분석합니다. 박자가 없는 배경 소음은 바닥에 깔리고, <strong>매 바퀴 같은 타이밍에 발생하는 마모 소음만 1X·2X·3X 기둥으로 뾰족하게 누적</strong>됩니다.</p>
+          </div>
+          <div class="step-item">
+            <span class="step-badge">4단계</span>
+            <div class="step-head">바닥 대비 몇 배나 튀었는지 판정 (SNR)</div>
+            <p class="step-desc">바닥에 깔린 배경 소음 높이를 <strong>1</strong>로 두고, 회전 주기 기둥이 평균 <strong>몇 배나 높은지(비율)</strong> 계산해 정상·주의·손상 의심을 판정합니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 핵심 용어 사전 -->
+      <div class="card">
+        <h2 class="card-title">📖 현장 핵심 용어 설명</h2>
+
+        <div class="term-item">
+          <div class="term-name">SNR (Signal-to-Noise Ratio, 신호 대 잡음비)</div>
+          <p class="term-desc">
+            <strong>배경 소음 대비 회전 주기 신호가 몇 배나 솟아올랐는가</strong>를 나타내는 배수입니다.
+            예를 들어 <strong>SNR = 12.0</strong>이면 바닥 잡음보다 12배 강하게 충격음이 반복된다는 뜻입니다.
+            소리의 절대 크기(dB)가 아닌 <strong>비율(나눗셈)</strong>을 쓰기 때문에 스마트폰 기종이나 측정 거리가 조금 달라도 수치가 안정적입니다.
+          </p>
+        </div>
+
+        <div class="term-item">
+          <div class="term-name">고주파 vs 고조파 (헷갈리기 쉬운 용어)</div>
+          <div class="compare-grid">
+            <div class="compare-box">
+              <strong>고주파 (High Frequency)</strong>
+              단순히 진동수(Hz)가 <strong>높은 소리</strong>.<br/>
+              예: 3,000~6,000Hz의 날카로운 쇳소리
+            </div>
+            <div class="compare-box">
+              <strong>고조파 (Harmonics)</strong>
+              기본 회전 주기(1X)의 <strong>정수배(2X, 3X...)</strong> 리듬.<br/>
+              예: 0.42Hz의 2배(0.84Hz), 3배(1.26Hz)
+            </div>
+          </div>
+        </div>
+
+        <div class="term-item">
+          <div class="term-name">1X, 2X, 3X (회전 주기와 고조파)</div>
+          <p class="term-desc">
+            드럼이 1바퀴 도는 리듬이 <strong>1X</strong>, 그 2배가 <strong>2X</strong>, 3배가 <strong>3X</strong>입니다.
+            소리 반사 때문이 아니라, <strong>"딱! — (조용) — 딱!"</strong> 같은 짧고 날카로운 충격파를 FFT로 분해할 때 수학적으로 1X·2X·3X 기둥이 나란히 세워집니다.
+            우연한 오탐지를 막기 위해 세 지점의 평균값(<strong>1X~3X SNR</strong>)으로 최종 판정합니다.
+          </p>
+        </div>
+
+        <div class="term-item">
+          <div class="term-name">최적 대역 (다중 대역 자동 스캔)</div>
+          <p class="term-desc">
+            라이너 파손 크기나 내부 분말 충진량에 따라 쇳소리가 가장 잘 잡히는 주파수 대역이 바뀔 수 있습니다(예: 분말 가득 시 3000~6000Hz, 인출 중 500~1500Hz).
+            이 앱은 4개 대역을 모두 스캔해 <strong>가장 뚜렷한 대역(Max SNR)</strong>을 자동 선택합니다.
+          </p>
+        </div>
+      </div>
+
+      <!-- 3. 그래프 읽는 법 & 현장 팁 -->
+      <div class="card">
+        <h2 class="card-title">📊 그래프 읽는 법 및 현장 측정 팁</h2>
+        <div class="legend-list">
+          <div class="legend-chip"><span class="dot" style="background:#f59e0b;"></span><span>주황 영역: RPM 탐색 구간</span></div>
+          <div class="legend-chip"><span class="dot" style="background:#ef4444;"></span><span>빨강 점선: 1X (1회전 주기)</span></div>
+          <div class="legend-chip"><span class="dot" style="background:#3b82f6;"></span><span>파랑 점선: 2X (2배 고조파)</span></div>
+          <div class="legend-chip"><span class="dot" style="background:#22c55e;"></span><span>초록 점선: 3X (3배 고조파)</span></div>
+        </div>
+        <ul class="tip-list" style="margin-top:12px;">
+          <li><strong>측정 시간 통일:</strong> 측정 시간이 길수록 SNR이 커지므로, 설비 간 비교를 위해 항상 같은 시간(기본 25초)으로 측정하세요.</li>
+          <li><strong>스마트폰 고정:</strong> 측정 중 손을 움직이거나 마이크 구멍을 막지 않도록 주의하세요.</li>
+          <li><strong>데이터 보안:</strong> 녹음된 소리는 외부 서버(GitHub 등)로 전송되지 않고 <strong>스마트폰 내부 메모리에서만 계산 후 즉시 삭제</strong>됩니다.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 푸터 -->
+    <footer class="footer">
+      <div class="author">Created by Naches &nbsp;|&nbsp; 2026.12.19</div>
+      <div>※ 모든 음향 데이터는 기기 내부에서만 분석되며 외부로 전송되지 않습니다.</div>
+    </footer>
   </div>
 
   <script>
+    // 화면 전환 함수
+    function switchTab(tab) {
+      const isMeasure = (tab === 'measure');
+      document.getElementById('viewMeasure').classList.toggle('active', isMeasure);
+      document.getElementById('viewGuide').classList.toggle('active', !isMeasure);
+      document.getElementById('tabMeasure').classList.toggle('active', isMeasure);
+      document.getElementById('tabGuide').classList.toggle('active', !isMeasure);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     const BANDS = [
       { name: "500-1500Hz", low: 500, high: 1500 },
       { name: "1500-3000Hz", low: 1500, high: 3000 },
